@@ -6,7 +6,9 @@
 
 An AI-powered, local-first research assistant for tracking papers and industry updates, discovering influential and foundational work, and organizing a deduplicated personal library.
 
-**Version 1.10.0 · MIT license · Contributions welcome**
+**Version 1.10.1 · MIT license · Contributions welcome**
+
+Windows startup runs a hidden supervisor owned by Task Scheduler. Unexpected server exits restart automatically with a 5-second to 5-minute backoff. `data/lifecycle.log` records process starts, exits and restart delays; previous server logs are retained. `Stop.ps1` stops both supervisor and server. The Profile startup switch controls the Windows task; disabling login startup does not interrupt a currently running server.
 
 ## Automatic abstract recovery
 

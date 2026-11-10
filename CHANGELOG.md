@@ -1,5 +1,12 @@
 # Changelog / 更新记录
 
+## 1.10.1
+
+- Keep the Windows startup task attached to a hidden supervisor for the full service lifetime. Unexpected server exits restart with bounded backoff; supervisor failures also have Windows restart settings.
+- Log server starts, exit codes and recovery delays, retaining previous server logs. Stop.ps1 ends the owning task before stopping the server, so deliberate shutdown does not trigger recovery.
+- Start.ps1 uses the configured Windows task; Profile startup controls manage and report that task instead of only a legacy registry entry.
+
+
 ## 1.10.0
 
 - Recover missing abstracts automatically for new and existing papers using identifier-matched Europe PMC, OpenAlex, arXiv and publisher abstract metadata. Persist source evidence, original snapshots, retry windows and interruption checkpoints.

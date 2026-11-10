@@ -183,3 +183,5 @@ function abstractProgressHTML(){
   const a=S.boot.abstracts_status||{};
   return `<section class="panel"><h3>${esc(t('abstract_retrieval'))}</h3><p class="small">${esc(t('abstractFound'))}: ${a.found||0} · ${esc(t('abstractMissing'))}: ${a.missing||0} · ${esc(t('abstractNotFound'))}: ${a.unavailable||0} · ${esc(t('abstractErrors'))}: ${a.error||0}</p><p class="small muted">${esc(t('abstractHelp'))}</p>${btn('abstracts-refresh','abstractRetry')}</section>`;
 }
+
+Object.assign(ERRORS,{startup_configuration_failed:['Windows could not update the background startup task.','Windows 未能更新后台启动任务。']});
