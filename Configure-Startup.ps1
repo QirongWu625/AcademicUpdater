@@ -2,14 +2,21 @@
 $ErrorActionPreference='Stop'
 $taskName='AcademicUpdater'
 $script=Join-Path $PSScriptRoot 'Start.ps1'
+$launcher=Join-Path $PSScriptRoot 'Start-Background.pyw'
 $existing=Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-if($existing -and -not @($existing.Actions | Where-Object {$_.Arguments -like ('*'+$script+'*')}).Count){throw 'A different AcademicUpdater installation owns this task.'}
+if($existing -and -not @($existing.Actions | Where-Object {
+    $_.Arguments -like ('*'+[WildcardPattern]::Escape($script)+'*') -or
+    $_.Arguments -like ('*'+[WildcardPattern]::Escape($launcher)+'*')
+}).Count){throw 'A different AcademicUpdater installation owns this task.'}
 if($Disable){
     if($existing){Disable-ScheduledTask -TaskName $taskName | Out-Null}
 }else{
     $taskUser=[System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $powerShell=Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $action=New-ScheduledTaskAction -Execute $powerShell -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -File "'+$script+'" -Managed -NoBrowser') -WorkingDirectory $PSScriptRoot
+    # A console executable can open Windows Terminal before -WindowStyle Hidden takes effect.
+    $pythonw = & (Join-Path $PSScriptRoot 'Get-AppPython.ps1') -Windowless
+    if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { throw "Missing launcher: $launcher" }
+    $arguments = '-I "'+$launcher+'"'
+    $action=New-ScheduledTaskAction -Execute $pythonw -Argument $arguments -WorkingDirectory $PSScriptRoot
     $trigger=New-ScheduledTaskTrigger -AtLogOn -User $taskUser
     $principal=New-ScheduledTaskPrincipal -UserId $taskUser -LogonType Interactive -RunLevel Limited
     $settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)

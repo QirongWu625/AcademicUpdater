@@ -4,7 +4,7 @@ import subprocess
 import threading
 import time
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from .network import AppError
 
 KEY=r'Software\Microsoft\Windows\CurrentVersion\Run'
@@ -23,10 +23,12 @@ def task_state(xml,script):
     ns={'t':'http://schemas.microsoft.com/windows/2004/02/mit/task'}
     root=ET.fromstring(xml)
     arguments=[x.text or '' for x in root.findall('t:Actions/t:Exec/t:Arguments',ns)]
-    owned=any(str(script).casefold() in a.casefold() for a in arguments)
+    launcher=PureWindowsPath(script).with_name('Start-Background.pyw')
+    windowless=any(str(launcher).casefold() in a.casefold() for a in arguments)
+    owned=windowless or any(str(script).casefold() in a.casefold() for a in arguments)
     if not owned:return None
     enabled=root.findtext('t:Settings/t:Enabled','true',ns).lower()!='false'
-    managed=any('-managed' in a.casefold() for a in arguments)
+    managed=windowless or any('-managed' in a.casefold() for a in arguments)
     return {'supported':True,'enabled':enabled,'managed':managed}
 
 

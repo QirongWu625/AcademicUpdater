@@ -1,5 +1,10 @@
 # Changelog / 更新记录
 
+## Unreleased / 未发布
+
+- Run the Windows login supervisor and server using `pythonw.exe` to prevent an empty terminal at sign-in. Re-enable login startup once to migrate an existing task.
+- Windows 登录自启改用 `pythonw.exe` 在后台运行，修复登录时弹出空白终端的问题。已有用户重新开启一次登录自启即可更新任务。
+
 ## 1.10.1
 
 - Keep the Windows startup task attached to a hidden supervisor for the full service lifetime. Unexpected server exits restart with bounded backoff; supervisor failures also have Windows restart settings.
